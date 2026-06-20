@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ollama-fusion-gateway
+  namespace: ollama-fusion-gateway
+  labels:
+    app: ollama-fusion-gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ollama-fusion-gateway
+  template:
+    metadata:
+      labels:
+        app: ollama-fusion-gateway
+    spec:
+      containers:
+        - name: gateway
+          image: ollama-fusion-gateway:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - secretRef:
+                name: ollama-fusion-gateway
+          volumeMounts:
+            - name: config
+              mountPath: /app/config.yaml
+              subPath: config.yaml
+              readOnly: true
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+      volumes:
+        - name: config
+          configMap:
+            name: ollama-fusion-gateway

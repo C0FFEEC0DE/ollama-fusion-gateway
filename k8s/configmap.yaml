@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ollama-fusion-gateway
+  namespace: ollama-fusion-gateway
+data:
+  config.yaml: |
+    ollama:
+      base_url: https://your-cluster.ollama.cloud/v1
+      api_key: ${OLLAMA_API_KEY}
+      timeout: 120
+      max_concurrent_requests: 10
+
+    gateway:
+      host: 0.0.0.0
+      port: 8000
+
+    search:
+      provider: brave
+      api_key: ${SEARCH_API_KEY}
+      max_results: 5
+
+    fusion:
+      default_preset: general-high
+      max_tool_calls: 4
+      tool_use: true
+
+      presets:
+        general-high:
+          description: Quality panel with strong models
+          panel:
+            - qwen3:32b
+            - llama3.3:70b
+            - gemma3:27b
+          judge: qwen3:32b
+          final: qwen3:32b
+          temperature: 0.7
+          max_tokens: 4096

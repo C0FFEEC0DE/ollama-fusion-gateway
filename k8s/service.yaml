@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: ollama-fusion-gateway
+  namespace: ollama-fusion-gateway
+spec:
+  selector:
+    app: ollama-fusion-gateway
+  ports:
+    - port: 80
+      targetPort: 8000
+      name: http
+  type: ClusterIP

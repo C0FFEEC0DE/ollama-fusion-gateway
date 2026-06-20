@@ -1,0 +1,57 @@
+ollama:
+  base_url: https://your-cluster.ollama.cloud/v1
+  api_key: ${OLLAMA_API_KEY}
+  timeout: 120
+  max_concurrent_requests: 10
+
+gateway:
+  host: 0.0.0.0
+  port: 8000
+  # If set, every request must include Authorization: Bearer <token>
+  # auth_token: ${GATEWAY_AUTH_TOKEN}
+
+search:
+  provider: brave
+  api_key: ${SEARCH_API_KEY}
+  max_results: 5
+  # For searxng only:
+  # base_url: https://searxng.example.com
+
+fusion:
+  default_preset: general-high
+  max_tool_calls: 4
+  tool_use: true
+
+  presets:
+    general-high:
+      description: Quality panel with strong models
+      panel:
+        - qwen3:32b
+        - llama3.3:70b
+        - gemma3:27b
+      judge: qwen3:32b
+      final: qwen3:32b
+      temperature: 0.7
+      max_tokens: 4096
+
+    general-budget:
+      description: Cheaper panel, still decent
+      panel:
+        - qwen3:8b
+        - gemma3:4b
+        - phi4:14b
+      judge: qwen3:8b
+      final: qwen3:8b
+      temperature: 0.7
+      max_tokens: 4096
+
+    coding:
+      description: Panel tuned for code tasks
+      panel:
+        - qwen3:32b
+        - deepseek-coder-v2:16b
+        - codellama:34b
+      judge: qwen3:32b
+      final: qwen3:32b
+      temperature: 0.2
+      max_tokens: 4096

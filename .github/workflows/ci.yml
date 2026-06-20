@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Lint with ruff
+        run: ruff check ollama_fusion_gateway tests
+
+      - name: Format check with ruff
+        run: ruff format --check ollama_fusion_gateway tests
+
+      - name: Type check with mypy
+        run: mypy ollama_fusion_gateway tests --strict
+
+      - name: Test with pytest and coverage
+        run: pytest -q --cov=ollama_fusion_gateway --cov-report=term-missing --cov-fail-under=100
+
+  docker-build:
+    runs-on: ubuntu-latest
+    needs: lint-and-test
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build . -t ollama-fusion-gateway:ci
+
+      - name: Test health endpoint in container
+        run: |
+          docker run -d --name gateway -p 8000:8000 ollama-fusion-gateway:ci
+          # Wait for the server to come up.
+          for _ in $(seq 1 30); do
+            if curl -fsS http://localhost:8000/health; then
+              echo "Health check passed"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "Health check failed"
+          docker logs gateway
+          exit 1
